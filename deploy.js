@@ -3,22 +3,14 @@ const path = require('path');
 const fs = require('fs');
 
 const userProfile = process.env.USERPROFILE;
-const n8nPath = path.join(userProfile, '.n8n', 'custom', 'nodes');
-const packageName = 'n8n-nodes-seats-aero-0.1.0.tgz';
+const n8nPath = path.join(userProfile, '.n8n', 'custom');
+const nodeName = 'n8n-nodes-seats-aero';
+const nodeDir = path.join(n8nPath, nodeName);
 
 try {
     // Build the project
     console.log('Building project...');
     execSync('npm run build', { stdio: 'inherit' });
-    
-    // Create package
-    console.log('Creating package...');
-    execSync('npm pack', { stdio: 'inherit' });
-    
-    // Verify if package was created
-    if (!fs.existsSync(packageName)) {
-        throw new Error('Package file not found after npm pack');
-    }
 
     // Create destination directory if it doesn't exist
     if (!fs.existsSync(n8nPath)) {
@@ -26,14 +18,46 @@ try {
         fs.mkdirSync(n8nPath, { recursive: true });
     }
 
-    // Copy package to n8n custom nodes directory
-    console.log('Copying package...');
-    fs.copyFileSync(packageName, path.join(n8nPath, packageName));
-    
-    // Install package in n8n custom nodes directory
-    console.log('Installing package...');
-    execSync(`cd "${n8nPath}" && npm install ${packageName}`, { stdio: 'inherit' });
-    
+    // Create or clean the node directory
+    if (fs.existsSync(nodeDir)) {
+        console.log('Cleaning existing node directory...');
+        fs.rmSync(nodeDir, { recursive: true, force: true });
+    }
+
+    console.log('Creating node directory...');
+    fs.mkdirSync(nodeDir, { recursive: true });
+
+    // Define files and directories to copy
+    const filesToCopy = [
+        'dist',
+        'package.json',
+        'README.md',
+        'LICENSE.md',
+        'nodes',
+        // Adicione outros arquivos/pastas necessários para seu node
+    ];
+
+    // Copy files directly to n8n custom nodes directory
+    console.log('Copying files to n8n custom nodes directory...');
+    filesToCopy.forEach(file => {
+        const src = path.join(process.cwd(), file);
+        const dest = path.join(nodeDir, file);
+
+        if (fs.existsSync(src)) {
+            if (fs.lstatSync(src).isDirectory()) {
+                // Copy directory recursively
+                fs.cpSync(src, dest, { recursive: true });
+            } else {
+                // Copy file
+                fs.copyFileSync(src, dest);
+            }
+        }
+    });
+
+    // Install dependencies in the node directory
+    console.log('Installing dependencies...');
+    execSync(`cd "${nodeDir}" && npm install --production`, { stdio: 'inherit' });
+
     console.log('Deployment successful!');
 } catch (error) {
     console.error('Deployment failed:', error);
