@@ -1,3 +1,5 @@
+
+
 <div style="display: flex; justify-content: left; align-items: center; gap: 20px;">
   <img src="https://raw.githubusercontent.com/flavionc/n8n-nodes-seats-aero/refs/heads/master/logo-n8n.svg" width="100" alt="n8n logo">
   <img src="https://raw.githubusercontent.com/flavionc/n8n-nodes-seats-aero/refs/heads/master/src/nodes/SeatsAero/logo-seats-aero.svg" width="100" alt="Seats.aero logo">
@@ -47,7 +49,6 @@ npm install n8n-nodes-seats-aero
 - **Cached Search**: Search for available flights between specific airports and dates.
 - **Bulk Availability**: Retrieve a large amount of availability objects from one specific mileage program. Use this for broad availability searches across regions.
 - **Get Trips**: Retrieve flight-level information from an Availability object.
-- **Get Routes**: Get information about available routes.
 
 ## Resources
 
